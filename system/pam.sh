@@ -58,7 +58,7 @@ write_login_conf() {
   local env="QML_XHR_ALLOW_FILE_READ=1" other="" f
   local files=()
   for f in /etc/sddm.conf.d/*.conf /etc/sddm.conf; do
-    [[ -f $f && $f != */20-omaface.conf ]] && files+=("$f")
+    [[ -f $f && $f != */zz-omaface.conf ]] && files+=("$f")
   done
   if (( ${#files[@]} )); then
     other=$(awk '/^[[:space:]]*GreeterEnvironment[[:space:]]*=/ { sub(/^[^=]*=[[:space:]]*/, ""); v = $0 } END { print v }' "${files[@]}")

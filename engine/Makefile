@@ -13,9 +13,10 @@ OPENCV_LIBS = -lopencv_objdetect -lopencv_dnn -lopencv_imgcodecs -lopencv_imgpro
 
 all: omaface-engine omaface-pam
 
-omaface-engine: omaface-engine.cpp
+omaface-engine: omaface-engine.cpp Makefile
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(HARDEN) -std=c++17 -DOMAFACE_MODEL_DIR='"$(PREFIX)/share/omaface/models"' \
-		$(OPENCV_CFLAGS) -o $@ $< $(LDFLAGS) $(LDHARDEN) $(OPENCV_LIBS)
+		$(OPENCV_CFLAGS) -o $@ $< $(LDFLAGS) $(LDHARDEN) \
+		-Wl,-rpath,/usr/lib/libcamera -Wl,--push-state,--no-as-needed /usr/lib/libcamera/v4l2-compat.so -Wl,--pop-state $(OPENCV_LIBS)
 
 omaface-pam: omaface-pam.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(HARDEN) -std=c11 -o $@ $< $(LDFLAGS) $(LDHARDEN)

@@ -31,7 +31,7 @@ fi
 rm -f /var/lib/omaface/pam-backup/polkit-1.created
 
 echo "Restoring Omarchy's login screen"
-rm -f /etc/sddm.conf.d/20-omaface.conf
+rm -f /etc/sddm.conf.d/zz-omaface.conf
 
 echo "Stopping the service"
 systemctl disable --now omaface.socket >/dev/null 2>&1 || true

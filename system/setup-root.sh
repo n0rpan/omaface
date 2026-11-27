@@ -100,6 +100,11 @@ chmod 0644 /etc/pam.d/omaface-lock
 
 if [[ $LOGIN == yes ]]; then
   echo "  login screen"
+  # Earlier builds used a drop-in that 99-omarchy-login.conf could override.
+  old_theme=/etc/sddm.conf.d/20-omaface.conf
+  if [[ -f $old_theme ]] && grep -q '^# omaFace login theme' "$old_theme"; then
+    mv -n "$old_theme" /etc/sddm.conf.d/zz-omaface.conf
+  fi
   # The omaFace theme is Omarchy's with the mark added; doctor says when
   # Omarchy's has changed since.
   if [[ -f /usr/share/sddm/themes/omarchy/Main.qml ]]; then
@@ -108,7 +113,7 @@ if [[ $LOGIN == yes ]]; then
   # Selected once a face exists (omaface enroll does it otherwise).
   owner=${SUDO_USER:-$(getent passwd "${PKEXEC_UID:-65534}" | cut -d: -f1)}
   if grep -qE '^login=on' "$CONF" && [[ -s /var/lib/omaface/${owner:-none}/faces.yml ]]; then
-    write_login_conf /etc/sddm.conf.d/20-omaface.conf
+    write_login_conf /etc/sddm.conf.d/zz-omaface.conf
   fi
 fi
 

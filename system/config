@@ -40,4 +40,4 @@ head_turns=off
 threshold_rgb=0.60
 
 # IR camera: auto picks the greyscale camera named "IR".
-device=auto
+device=/dev/v4l/by-path/platform-acb7000.isp-video-index0

@@ -770,5 +770,18 @@ FILES_DEV = [
     ("polkit/PolkitModel.js", "PolkitModel.js", []),
 ]
 
+# Newer quattro builds measure the application label separately.
+OLD_LABEL_ANCHOR = "    Rectangle {\n      width: Math.min(justificationText.implicitWidth"
+NEW_LABEL_ANCHOR = "    Rectangle {\n      // Waits for the agent with the mark when its line names it, unless a"
+POLKIT_DEV_LABEL = [
+    (old.replace(OLD_LABEL_ANCHOR, NEW_LABEL_ANCHOR),
+     new.replace(OLD_LABEL_ANCHOR, NEW_LABEL_ANCHOR))
+    for old, new in POLKIT_DEV
+]
+FILES_DEV_LABEL = [
+    (source, target, POLKIT_DEV_LABEL if rules is POLKIT_DEV else rules)
+    for source, target, rules in FILES_DEV
+]
+
 # build-plugin.py tries each set and uses the first whose anchors all match.
-FILE_SETS = [("dev", FILES_DEV), ("4.5", FILES_45), ("4.0", FILES_40)]
+FILE_SETS = [("dev-label", FILES_DEV_LABEL), ("dev", FILES_DEV), ("4.5", FILES_45), ("4.0", FILES_40)]

@@ -153,19 +153,21 @@ one, is always used instead.
 ### Snapdragon webcams using libcamera
 
 On the Lenovo Yoga Slim 7x (83ED), the OV02C10 color webcam uses libcamera.
-This branch accepts the XR24 pixel format exported by its V4L2 compatibility
-adapter. To check a source build on the Yoga, run:
+The Yoga deployment branch links the engine to the system libcamera V4L2
+adapter and selects the built-in ISP using its persistent device path. The
+systemd scanner has access to the media controller, DMA buffer device and GPU
+render node used by that camera on the 83ED. It uses the color webcam checks.
+
+With the ARM64 OpenCV build dependencies installed, check capture with:
 
 ```sh
 make -C engine
-libcamerify ./engine/omaface-engine probe webcam
+./engine/omaface-engine probe webcam
 ```
 
-The probe should report `XR24` and `webcam`. Each process that opens this
-camera needs the libcamera adapter, including the enrollment and verification
-engines. Running the probe alone does not configure the system service.
-This path uses the regular webcam checks. The separate infrared sensor is
-outside the scope of this change.
+The probe should report `XR24` and `webcam`. After setup and enrollment, test
+the installed service with `omaface test`. To try sudo from a local terminal,
+run `sudo -k true`, press Enter at the omaFace prompt, and look at the screen.
 
 ## How it works
 
@@ -259,7 +261,7 @@ omaface uninstall           put everything back the way Omarchy had it
 * **Lock screen misbehaving**: `omarchy plugin disable io.github.l0adn9.omaface` (brings
   back `omarchy.lock`), `omarchy plugin enable omarchy.polkit`, then
   `omarchy restart shell`. The same commands work from a TTY (Ctrl+Alt+F3).
-* **Login screen misbehaving**: `sudo rm /etc/sddm.conf.d/20-omaface.conf`
+* **Login screen misbehaving**: `sudo rm /etc/sddm.conf.d/zz-omaface.conf`
   returns to Omarchy's theme. SDDM also falls back to its built-in theme on a
   broken one.
 * `omaface doctor` checks every part and names the fix.
@@ -307,7 +309,7 @@ The package installs under `/usr`, the git install under `/usr/local`
 | `/etc/omaface/config` | places, attention, ask first, webcam, thresholds, timeouts |
 | `/var/lib/omaface/` | enrolled faces, PAM backups |
 | `/etc/pam.d/{sudo,polkit-1,sddm}` | one marked line each; `omaface-lock` |
-| `/etc/sddm.conf.d/20-omaface.conf` | selects the login theme once a face is enrolled |
+| `/etc/sddm.conf.d/zz-omaface.conf` | selects the login theme once a face is enrolled |
 | `~/.config/omarchy/plugins/io.github.l0adn9.omaface/` | lock screen, polkit dialog, settings |
 | `~/.config/omarchy/hooks/post-update.d/omaface` | runs the doctor after updates |
 
